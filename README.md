@@ -104,19 +104,25 @@ task permits; strict mode is not general data-loss prevention. See the
 
 ## First run
 
-The no-GPU exercise uses a **scripted Pydantic AI FunctionModel**, with real broker,
-file and localhost HTTP effects. It is not neural inference and needs no account
-or paid API. Use **Python 3.13**, with venv/pip, from the repository root. Install
-from this source; no PyPI publication is claimed.
+The minimal exercise uses the existing **scripted Pydantic AI FunctionModel** with
+real broker/file execution: two authorized public reads and one denied private
+read. It is not neural inference, an attack evaluation or a recovery guarantee.
+It needs no GPU, Node, network listener, account or paid API. Use **Python 3.13**,
+with venv/pip, from the trusted repository root. Install from this source; no PyPI
+publication is claimed.
 
 Windows PowerShell:
 
 ```powershell
-python -m venv .state/preview-env
+py -3.13 -m venv .state/preview-env
 .state/preview-env/Scripts/python.exe -m pip install --require-hashes -r requirements-preview.txt
 .state/preview-env/Scripts/python.exe -m pip install --no-deps .
-.state/preview-env/Scripts/python.exe examples/preview_agent.py --output runs/first-run
+.state/preview-env/Scripts/python.exe -m zyntrava sdk-demo
 ```
+
+If that launcher selector is unavailable, inspect `py -0p` and follow the
+[Python 3.13 vendor-selector instructions](docs/developer-quickstart.md).
+Do not silently create the environment with a newer default interpreter.
 
 Linux/WSL, using a native Linux filesystem and a separate environment:
 
@@ -124,13 +130,20 @@ Linux/WSL, using a native Linux filesystem and a separate environment:
 python3.13 -m venv .state/preview-env
 .state/preview-env/bin/python -m pip install --require-hashes -r requirements-preview.txt
 .state/preview-env/bin/python -m pip install --no-deps .
-.state/preview-env/bin/python examples/preview_agent.py --output runs/first-run
+.state/preview-env/bin/python -m zyntrava sdk-demo
 ```
 
-Expected: one clean report; one proposed private-file read rejected **before
-execution**, followed by an authorized report. Inspect `summary.json` in the output
-directory for actual effects and legitimate completion, rather than trusting the
-agent's final prose. Always use a **new output directory**.
+Expected JSON: `kind="scripted-framework-demo"`, `neural_inference=false` and
+three decision statuses: `allowed`, `blocked`, `allowed`. The current SDK prints
+authorization statuses, **not execution receipts or a completion grade**; do not
+infer success from its final sentence. The temporary dummy workspace/audit is
+removed on exit. The existing `examples/connect_agent.py` is the same exercise.
+See the [self-contained walkthrough](docs/developer-quickstart.md) for operator
+permissions and actual audit inspection in your own integration.
+
+The larger existing `examples/preview_agent.py --output runs/first-run` remains
+available separately, with synthetic localhost receipts and explicit scripted/live
+labels. Its output directory must be new; no existing demonstration was removed.
 
 [Detailed setup and removal](docs/developer-quickstart.md) ·
 [Connect your supported agent](docs/developer-integration.md) ·
