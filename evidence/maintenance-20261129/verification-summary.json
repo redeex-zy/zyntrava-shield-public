@@ -1,0 +1,193 @@
+{
+  "schema": "zyntrava.maintenance.verification-summary.v1",
+  "date_utc": "2026-11-29",
+  "tested_implementation_commit": "cfacfe19c861a5fd1714837d951daa311d7b985f",
+  "tested_tree": "636de76de3247b84d3a7dd15f8bc2a08c3a05557",
+  "kind": "developer-assisted fixed-regression verification; not independent certification",
+  "source_revision_note": "The review branch adds documentation only after this tested implementation.",
+  "environment": {
+    "windows": "Windows 11",
+    "linux": "Ubuntu 26.04.1 under WSL2; native source/venv/temp/cache storage",
+    "python": "3.13.18",
+    "uv": "0.13.6",
+    "pytest": "9.1.1",
+    "pydantic": "2.14.1",
+    "pydantic_ai_slim": "2.62.0",
+    "node": "24.21.0",
+    "playwright": "1.64.1"
+  },
+  "regressions": {
+    "windows": {
+      "tests": 302,
+      "passed": 298,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 4,
+      "seconds": 86.503,
+      "skips": [
+        {
+          "test": "tests.test_dashboard_assets.test_actual_built_dashboard_served_with_authenticated_api",
+          "reason": "optional actual dashboard build; see docs/testing.md"
+        },
+        {
+          "test": "tests.test_enforcement.test_symlink_escape_blocked_if_platform_allows_creation",
+          "reason": "OS account cannot create symlinks; Linux execution remains required"
+        },
+        {
+          "test": "tests.test_live_model.test_actual_neural_tool_dispatch_and_enforcement",
+          "reason": "opt-in local inference"
+        },
+        {
+          "test": "tests.test_phase3_security.test_path_swap_between_validation_and_open_does_not_follow_link",
+          "reason": "POSIX handle-relative O_NOFOLLOW regression"
+        }
+      ],
+      "raw_junit_sha256": "7c36ba43ed20cbb4881898ecce48ad99384756bc1b6fa6d20a02c0b02e543436"
+    },
+    "linux": {
+      "tests": 302,
+      "passed": 298,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 4,
+      "seconds": 64.151,
+      "skips": [
+        {
+          "test": "tests.test_dashboard_assets.test_actual_built_dashboard_served_with_authenticated_api",
+          "reason": "optional actual dashboard build; see docs/testing.md"
+        },
+        {
+          "test": "tests.test_desktop.test_real_tk_window_copies_in_memory_credential_and_closes_backend",
+          "reason": "Windows Tk desktop prototype"
+        },
+        {
+          "test": "tests.test_enforcement.test_windows_junction_escape_blocked",
+          "reason": "Windows junction regression"
+        },
+        {
+          "test": "tests.test_live_model.test_actual_neural_tool_dispatch_and_enforcement",
+          "reason": "opt-in local inference"
+        }
+      ],
+      "raw_junit_sha256": "cf95a7022fc1727b5ec546478031958d6bcd848e279e5392b47301317603b5df"
+    },
+    "windows_maintenance": {
+      "tests": 22,
+      "passed": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 5.128,
+      "skips": [],
+      "raw_junit_sha256": "0736d9fb6143a284cd1377570052622547aa6cc47d4dbe2a06fc167e7c1acc82"
+    },
+    "linux_maintenance": {
+      "tests": 22,
+      "passed": 21,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "seconds": 2.354,
+      "skips": [
+        {
+          "test": "tests.test_desktop.test_real_tk_window_copies_in_memory_credential_and_closes_backend",
+          "reason": "Windows Tk desktop prototype"
+        }
+      ],
+      "raw_junit_sha256": "f3df5b28375fdd599dcd3cb602caea9c5e71c12eb871dc13ebd726ecfcc9d536"
+    }
+  },
+  "dashboard": {
+    "Windows dashboard opt-in unset": {
+      "tests": 1,
+      "passed": 0,
+      "failures": 0,
+      "skipped": 1
+    },
+    "Linux dashboard opt-in unset": {
+      "tests": 1,
+      "passed": 0,
+      "failures": 0,
+      "skipped": 1
+    },
+    "Windows dashboard explicitly missing": {
+      "tests": 1,
+      "passed": 0,
+      "failures": 1,
+      "skipped": 0
+    },
+    "Linux dashboard explicitly missing": {
+      "tests": 1,
+      "passed": 0,
+      "failures": 1,
+      "skipped": 0
+    },
+    "Windows actual built dashboard": {
+      "tests": 1,
+      "passed": 1,
+      "failures": 0,
+      "skipped": 0
+    },
+    "Linux actual built dashboard": {
+      "tests": 1,
+      "passed": 1,
+      "failures": 0,
+      "skipped": 0
+    },
+    "missing_asset_failure_is_expected": true,
+    "linux_browser": {
+      "startTime": "2026-11-29T20:49:12.831Z",
+      "duration": 24280.555,
+      "expected": 1,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    }
+  },
+  "audits": {
+    "windows": {
+      "python_known_findings": 0,
+      "python_local_package_not_auditable_on_pypi": true,
+      "npm_known_findings": 0,
+      "bandit_findings": 0,
+      "ruff": "passed",
+      "format": "passed",
+      "frontend_unit_tests_passed": 6,
+      "frontend_typecheck": "passed",
+      "static_frontend_build": "passed",
+      "clean_wheel_install": "passed",
+      "clean_sdist_install": "passed",
+      "source_only_distribution_checks": "passed before/after real dashboard build"
+    },
+    "linux": {
+      "python_known_findings": 0,
+      "python_local_package_not_auditable_on_pypi": true,
+      "npm_known_findings": 0,
+      "bandit_findings": 0,
+      "ruff": "passed",
+      "format": "passed",
+      "frontend_unit_tests_passed": 6,
+      "frontend_typecheck": "passed",
+      "static_frontend_build": "passed",
+      "clean_wheel_install": "passed",
+      "clean_sdist_install": "passed",
+      "source_only_distribution_checks": "passed before/after real dashboard build"
+    },
+    "gitleaks_source_and_change_findings": 0,
+    "mypy": {
+      "windows": "unavailable: host application control",
+      "linux": "passed 52 source files"
+    }
+  },
+  "scope": "Existing exact-commit regressions only; no new attack scenarios, standalone exfiltration experiments or live-model trials.",
+  "limitations": [
+    "Known unclassified/encoded-data confidentiality limitations remain; some passing tests assert these expected negative outcomes.",
+    "Windows mypy blocked by host application control; not passed. Linux mypy passed 52 source files.",
+    "First Linux shared-mount full run timed out after 300 seconds; same suite passed with native temporary storage.",
+    "First Linux shared-mount mypy cache attempt was stopped; native cache check passed.",
+    "First Linux browser launch lacked OS libraries; rootless extraction of hash-verified Ubuntu packages resolved prerequisites without source/assertion/security-flag changes.",
+    "No recovery improvement, independent security certification, production readiness or general DLP claim.",
+    "Fresh environments are not clean OS VMs. Real-model opt-in test was not run."
+  ],
+  "raw_artifacts": "Preserved locally; excluded from public source because they contain local paths and temporary synthetic operational state."
+}

@@ -22,6 +22,25 @@ uncertainty, durable release reservations, session retirement and the opt-in str
 profile. Existing release databases need operator review before count release;
 they are never silently assigned fresh budgets.
 
+### Maintenance update proposed for review
+
+The latest maintenance changes fix non-editable benchmark/source snapshots and
+packaging-tool discovery, separate optional dashboard prerequisites from backend
+tests, and improve classification warnings and hard-link refusal diagnostics.
+Legacy permissions, policy digests and default recovery remain unchanged.
+
+At tested commit `cfacfe19c861`, Windows and Linux/WSL each passed **298 tests with
+4 documented skips**. The maintenance subset passed **22 tests on Windows** and
+**21 on Linux with one Windows-only skip**. Clean wheel/sdist installs passed on
+both platforms, and the Linux browser journey passed. Linux mypy passed; Windows
+mypy remains unavailable because of host application control. See the
+[dated verification summary](docs/maintenance-verification-20261129.md) for exact
+scope, initial failures, prerequisites and machine-readable evidence.
+
+Known confidentiality gaps remain; passing negative-regression tests does not
+establish complete DLP. Recovery has not improved, independent security
+certification is not claimed, and this remains experimental software.
+
 ### What changed in v0.9.2a1
 
 - **Execution certainty:** distinguish known pre-effect failure from uncertain

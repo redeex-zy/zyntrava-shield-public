@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased local maintenance — written-review reconciliation
+## Unreleased maintenance — written-review reconciliation
 
 - Repair non-editable benchmark source snapshots with explicit matching source
   selection, honest partial provenance, SDK package data and source-only contents.
@@ -13,7 +13,15 @@
   unchanged. Strict fixed-value messages are not complete data-loss prevention.
 - Improve path-free hard-link refusal diagnostics while continuing to reject
   multiply linked files. Preserve all historical findings and evidence.
-- This local branch is not a public release or an independent audit pass.
+- Verify implementation `cfacfe19c861`: Windows and Linux/WSL each passed 298 tests
+  with four documented skips. Maintenance subset: Windows 22 passed; Linux 21
+  passed with one Windows-only skip. Clean wheel/sdist installs and actual built
+  dashboard checks passed on both platforms; the Linux browser journey passed.
+  Linux mypy passed; Windows mypy was blocked by host application control.
+- Preserve initial environment failures and known confidentiality-negative outcomes.
+  Existing gaps and unreliable recovery remain; no independent certification or
+  production readiness is claimed. See [verification](docs/maintenance-verification-20261129.md).
+- This review update creates no package or production release and is not an audit pass.
 
 ## 0.9.2a1 — proposed experimental security-hardening update
 
