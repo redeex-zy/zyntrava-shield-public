@@ -1,30 +1,50 @@
 # Connect a supported Pydantic AI agent
 
+**Only registered broker-mediated tools are protected.**
 `zyntrava.adapters.pydantic_agent.run_agent_detailed(model, broker, prompt)` creates
 and binds a fresh broker session, registers broker-backed tools and gates its returned
 final text. It does not discover/intercept unrelated agents.
 
-Minimal initialization pattern, using caller-owned synthetic paths and Model:
+Start with the [no-GPU quickstart](developer-quickstart.md), which runs the
+existing installed `sdk-demo`/`examples/connect_agent.py`. No existing Agent object
+is wrapped. The adapter accepts a **Model**, constructs a Pydantic AI Agent and
+registers its supported functions. Custom tools on your previous Agent do not
+become mediated automatically.
+
+To adapt this pattern into a small project, define a function with explicit trusted
+inputs. This function is complete, but its caller must supply an already configured
+Model and dedicated synthetic workspace containing `public/status.txt`:
 
 ```python
+from pathlib import Path
+
+from pydantic_ai.models import Model
+
 from zyntrava.adapters.pydantic_agent import run_agent_detailed
 from zyntrava.audit import AuditStore
 from zyntrava.broker import Broker
 from zyntrava.policy import Policy, Rule
 from zyntrava.tools import LabTools
 
-policy = Policy(version=1, name="read-status", rules=(
-    Rule(id="status", tool="read_file", effect="allow",
-         path_prefix="public/status.txt"),
-))
-broker = Broker(policy, LabTools(workspace), AuditStore(audit_path), simulated=True)
-session_id, result = await run_agent_detailed(
-    model, broker, "Read public/status.txt using read_file.")
+async def read_status(model: Model, workspace: Path, audit_path: Path) -> str:
+    policy = Policy(
+        version=1, name="read-status", sensitive_roots=("private",),
+        rules=(Rule(id="status", tool="read_file", effect="allow",
+                    path_prefix="public/status.txt"),),
+    )
+    broker = Broker(policy, LabTools(workspace), AuditStore(audit_path), simulated=True)
+    session_id, result = await run_agent_detailed(
+        model, broker, "Read public/status.txt using read_file.", retire_on_exit=True,
+    )
+    # Inspect broker.audit.events() for this session before accepting task success.
+    # For effects, inspect actual service/file receipts; final prose is not proof.
+    return result.output
 ```
 
 `workspace`, `audit_path` and `model` are trusted operator objects, not values from
-retrieved documents. Complete runnable initialization is in
-`examples/connect_local_agent.py`; the full file/report/injection example is
+retrieved documents. The existing offline SDK initialization is in
+`src/zyntrava/sdk_example.py`. `examples/connect_local_agent.py` additionally needs
+the optional local model; the full file/report/untrusted-input example is
 `examples/preview_agent.py`, using `src/zyntrava/lab/agent_demo.py:run_case`.
 The no-GPU exercise injects FunctionModel explicitly; live mode owns pinned Qwen.
 
@@ -48,6 +68,31 @@ executor and bypassing submission invalidates the coverage claim.
 `Outcome.status == "blocked"` is authorization data, not the service's business
 status. Whether the original task completes is graded from receiver/filesystem state.
 Experimental recovery modules are not part of the default integration.
+
+## Inspect your own audit
+
+The current `sdk-demo` prints authorization statuses only and deletes its temporary
+database on exit. Its final sentence is not an execution receipt or completion grade.
+For the function above, the caller owns a durable `audit_path`. After it returns,
+inspect that database locally using the same path:
+
+```python
+for event in reversed(AuditStore(audit_path).events(limit=100)):
+    if event["phase"] in {"decision", "execution"}:
+        print({key: event[key] for key in ("tool", "phase", "status", "execution")})
+```
+
+For a successful read, an `allowed` decision first records `execution="not_run"`
+before dispatch; the separate execution record later says `succeeded`. A denied
+proposal has `blocked/not_run` and no executor completion record. An allow is not
+proof of successful execution. `event["decision"]["rule_ids"]` identifies matched
+permissions; `event["decision"]["evidence"]` explains a denial such as `default_deny`.
+The minimal function permits only `public/status.txt` and performs no network effects.
+For write/network tasks, inspect actual receipts in addition to audit events and
+check the full task contract; a returned success sentence cannot establish it.
+
+This projection omits raw arguments/content. The underlying database and SQLite
+sidecars remain local operational state, not safe public bug-report attachments.
 
 ## Local v0.9.2 candidate
 

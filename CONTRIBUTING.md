@@ -16,15 +16,15 @@ pull request does not trigger this workflow. Hosted enforcement is not validated
 Contributing does not authorize deployment, package publication or use of credentials.
 
 For the complete selected test suite use Python 3.13, uv 0.13.6 on PATH,
-Node 24.21.0 and the committed locks. Build the dashboard **before** pytest:
-desktop/backend tests intentionally require real built dashboard assets.
-The SDK-only first run in README does not need Node.
+and the committed locks and [portable test guide](docs/testing.md). The default
+suite needs no compiled dashboard; backend lifecycle tests use a labeled static
+fixture. Actual dashboard/browser checks are separate opt-ins and need Node
+24.21.0 plus a trusted build. The SDK-only first run needs neither uv nor Node.
 
 ```sh
-uv sync --locked --extra agent
-npm --prefix apps/dashboard ci --ignore-scripts
-npm --prefix apps/dashboard run build
+uv sync --locked --extra agent --no-editable
 uv run --no-sync pytest -q
+uv run --no-sync python -m pytest -q tests/test_desktop.py::test_sdk_example_runs_real_dispatch_with_scripted_decisions
 uv run --no-sync ruff check src tests scripts examples
 uv run --no-sync ruff format --check src tests scripts examples
 uv run --no-sync mypy src/zyntrava
@@ -62,4 +62,6 @@ No signed contributor agreement or assignment is inferred; disclose upstream mat
 credentials, personal data, operational databases or unauthorized targets. Follow
 [the code of conduct](CODE_OF_CONDUCT.md) and use [SECURITY.md](SECURITY.md) privately
 for vulnerabilities. [Three beginner issues and two research opportunities](docs/preview-contribution-issues.md)
-are drafts only; none have been posted.
+are drafts only; none have been posted. First-time testers can use the
+[onboarding feedback packet](docs/developer-onboarding.md); automated results
+must not be presented as independent human feedback.
