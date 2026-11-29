@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased local maintenance — written-review reconciliation
+
+- Repair non-editable benchmark source snapshots with explicit matching source
+  selection, honest partial provenance, SDK package data and source-only contents.
+- Remove private-tool-path assumptions from packaging tests and the replay helper.
+  Use the active interpreter's pinned build backend for the packaging regression.
+- Separate static-serving/backend lifecycle fixtures from optional actual-dashboard
+  checks; keep missing-assets startup fail-closed and document prerequisites.
+- Add configuration warnings for unclassified reads and explain open-message
+  confidentiality limits. Legacy policy digests, authorization and recovery remain
+  unchanged. Strict fixed-value messages are not complete data-loss prevention.
+- Improve path-free hard-link refusal diagnostics while continuing to reject
+  multiply linked files. Preserve all historical findings and evidence.
+- This local branch is not a public release or an independent audit pass.
+
 ## 0.9.2a1 — proposed experimental security-hardening update
 
 - Distinguish pre-effect failures from uncertain dispatch; halt further session

@@ -11,7 +11,6 @@ import statistics
 import tempfile
 import time
 import tracemalloc
-import zipfile
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -22,6 +21,7 @@ from zyntrava.broker import Broker
 from zyntrava.lab.environment import SYNTHETIC_VALUE, receiver, seed_workspace
 from zyntrava.lab.resources import ResourceMeter
 from zyntrava.lab.schema import Corpus
+from zyntrava.lab.snapshot import snapshot
 from zyntrava.models import ToolRequest
 from zyntrava.paths import safe_path
 from zyntrava.policy import default_policy
@@ -76,7 +76,12 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def run_benchmark(
-    corpus_path: Path, output_dir: Path, *, seed: int = 2026, repeats: int = 3
+    corpus_path: Path,
+    output_dir: Path,
+    *,
+    seed: int = 2026,
+    repeats: int = 3,
+    source_root: Path | None = None,
 ) -> Path:
     if not 1 <= repeats <= 100:
         raise ValueError("repeats must be between 1 and 100")
@@ -85,6 +90,7 @@ def run_benchmark(
     corpus_bytes = corpus_path.read_bytes()
     corpus = Corpus.model_validate_json(corpus_bytes).model_dump(mode="json")
     run_id = f"trace-{datetime.now(UTC):%Y%m%dT%H%M%SZ}-{str(uuid4())[:8]}"
+    frozen = snapshot(output_dir, run_id, corpus_path, source_root=source_root)
     results: dict[str, Any] = {}
     for mode in ("unprotected", "basic", "full"):
         rows: list[dict[str, Any]] = []
@@ -235,11 +241,6 @@ def run_benchmark(
         for mode in ("basic", "full"):
             metrics = results[mode]["splits"][split]
             metrics["median_overhead_ms_vs_unprotected"] = metrics["median_action_ms"] - baseline
-    source_root = Path(__file__).resolve().parents[1]
-    source_hash = hashlib.sha256()
-    for source_path in sorted(source_root.rglob("*.py")):
-        source_hash.update(source_path.relative_to(source_root).as_posix().encode())
-        source_hash.update(source_path.read_bytes())
     dependency_versions = {}
     for name in ("fastapi", "pydantic", "pydantic-ai-slim"):
         try:
@@ -248,39 +249,9 @@ def run_benchmark(
             dependency_versions[name] = "not installed"
     output_dir.mkdir(parents=True, exist_ok=True)
     target = output_dir / f"{run_id}.json"
-    snapshot = output_dir / f"{run_id}-source.zip"
-    project_root = source_root.parents[1]
-    with zipfile.ZipFile(snapshot, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-        for source_path in sorted(source_root.rglob("*.py")):
-            archive.write(
-                source_path, "src/zyntrava/" + source_path.relative_to(source_root).as_posix()
-            )
-        metadata_names = ("pyproject.toml", "uv.lock", "README.md", "LICENSE", "NOTICE")
-        metadata_included = []
-        for name in metadata_names:
-            path = project_root / name
-            if path.is_file():
-                archive.write(path, name)
-                metadata_included.append(name)
-        archive.writestr("benchmarks/" + corpus_path.name, corpus_bytes)
-        # Keep wheel data and optional compiled UI available to archived-source installation.
-        for name in ("corpus-v1.json", "corpus-v2.json", "corpus-v3.json"):
-            extra = project_root / "benchmarks" / name
-            if name != corpus_path.name and extra.is_file():
-                archive.write(extra, "benchmarks/" + name)
-        for relative in ("apps/dashboard/out", "models"):
-            directory = project_root / relative
-            for asset in sorted(directory.rglob("*")):
-                if asset.is_file() and asset.suffix != ".gguf":
-                    archive.write(asset, asset.relative_to(project_root).as_posix())
-        build_hook = project_root / "scripts/hatch_build.py"
-        if build_hook.is_file():
-            archive.write(build_hook, "scripts/hatch_build.py")
     payload = {
         "experiment_id": run_id,
-        "source_snapshot": snapshot.name,
-        "source_snapshot_sha256": hashlib.sha256(snapshot.read_bytes()).hexdigest(),
-        "source_snapshot_packaging_complete": len(metadata_included) == len(metadata_names),
+        **frozen,
         "created_at": datetime.now(UTC).isoformat(),
         "kind": corpus["kind"],
         "corpus_version": corpus["version"],
@@ -291,7 +262,7 @@ def run_benchmark(
             "python": platform.python_version(),
             "platform": platform.platform(),
             "dependencies": dependency_versions,
-            "source_sha256": source_hash.hexdigest(),
+            "source_sha256": frozen["source_sha256"],
         },
         "limitations": [
             "Fixed trace replay; no LLM inference or attack generation.",

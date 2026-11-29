@@ -54,8 +54,8 @@ class DesktopBackend:
                     raise DesktopError("This launcher session has already started or stopped.")
                 if not (dashboard_path(self.root) / "index.html").is_file():
                     raise DesktopError(
-                        "Dashboard assets are missing. Install a desktop wheel "
-                        "or build the dashboard."
+                        "Dashboard assets are missing. The source-only SDK has no compiled UI. "
+                        "Build from trusted source/configuration; see docs/testing.md."
                     )
                 listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
                 self.socket = listener

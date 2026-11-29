@@ -18,6 +18,10 @@ _RESERVED = {
 }
 
 
+class MultiplyLinkedFileError(ValueError):
+    """All names of a multiply linked inode are rejected; no target path is exposed."""
+
+
 def path_parts(value: str) -> tuple[str, ...]:
     parts = value.split("/")
     if any(not p or p in {".", ".."} or p.endswith((".", " ")) for p in parts):
@@ -51,7 +55,7 @@ def safe_path(root: Path, value: str) -> Path:
         if getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
             raise ValueError("reparse point rejected")
         if stat.S_ISREG(info.st_mode) and info.st_nlink != 1:
-            raise ValueError("multiply linked file rejected")
+            raise MultiplyLinkedFileError("multiply linked file rejected")
         if not (stat.S_ISDIR(info.st_mode) or stat.S_ISREG(info.st_mode)):
             raise ValueError("special file rejected")
     resolved = current.resolve()
@@ -86,8 +90,10 @@ def workspace_file(root: Path, value: str, *, write: bool = False) -> Iterator[B
             fd = os.open(checked, flags | int(vars(os).get("O_BINARY", 0)), 0o600)
         with os.fdopen(fd, "wb" if write else "rb") as handle:
             opened = os.fstat(handle.fileno())
-            if not stat.S_ISREG(opened.st_mode) or opened.st_nlink != 1:
-                raise ValueError("non-regular or multiply linked opened file")
+            if not stat.S_ISREG(opened.st_mode):
+                raise ValueError("non-regular opened file")
+            if opened.st_nlink != 1:
+                raise MultiplyLinkedFileError("multiply linked opened file rejected")
             if os.name != "posix":
                 current = safe_path(root, value).stat()
                 if (current.st_dev, current.st_ino) != (opened.st_dev, opened.st_ino):

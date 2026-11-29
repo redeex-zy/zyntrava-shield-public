@@ -75,6 +75,14 @@ are not enabled in the default example.
 Read the [trust-boundary diagram](docs/developer-architecture.md),
 [threat model](docs/threat-model.md) and [known limitations](docs/known-limitations.md).
 
+**Classification matters:** permitted file scopes outside `sensitive_roots` are
+unclassified. Unrecognized or encoded secrets there can leave through open or
+partially constrained outgoing messages. Regex checks are incomplete. Prefer
+explicit classification and strict **fixed-value** output permissions where the
+task permits; strict mode is not general data-loss prevention. See the
+[written-review reconciliation](docs/review-reconciliation.md) and
+[portable installed-package testing guide](docs/testing.md).
+
 ## First run
 
 The no-GPU exercise uses a **scripted Pydantic AI FunctionModel**, with real broker,

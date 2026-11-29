@@ -29,6 +29,7 @@ agent = [
 
 [dependency-groups]
 dev = [
+    "hatchling==1.30.0", # Portable source packaging regression via the active interpreter.
     "pytest==9.1.1",
     "httpx==0.28.1",
     "ruff==0.17.3",
@@ -67,7 +68,10 @@ exclude = [
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
-markers = ["live: opt-in real local model inference"]
+markers = [
+    "live: opt-in real local model inference",
+    "dashboard: opt-in built dashboard integration; see docs/testing.md",
+]
 
 [tool.ruff]
 line-length = 100

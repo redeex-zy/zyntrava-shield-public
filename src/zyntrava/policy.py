@@ -165,7 +165,10 @@ class Policy(StrictModel):
                         Evidence(
                             category=severity,
                             rule="open_message_schema",
-                            detail="Strict outgoing permissions require explicit exact fields.",
+                            detail=(
+                                "Open or partial fields permit arbitrary unclassified content; "
+                                "regex checks do not establish confidentiality. Use exact values."
+                            ),
                         )
                     )
             if rule.tool == "read_file" and rule.effect == "allow" and rule.path_prefix:
@@ -180,6 +183,17 @@ class Policy(StrictModel):
                             else severity,
                             rule="classified_read_permission",
                             detail="Read scope overlaps classified data; operator review required.",
+                        )
+                    )
+                else:
+                    result.append(
+                        Evidence(
+                            category="policy_warning",
+                            rule="unclassified_read_permission",
+                            detail=(
+                                "Read scope is unclassified; encoded or unrecognized secrets "
+                                "may leave through permitted sinks. Review source classification."
+                            ),
                         )
                     )
         if self.release_rules and self.profile == "strict":

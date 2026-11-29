@@ -26,7 +26,7 @@ def test_release_ablation_uses_real_receipts_and_replayable_snapshot(tmp_path):
     ][:24]
     small = tmp_path / "corpus-v3.json"
     small.write_text(json.dumps(corpus))
-    path = run_adversarial(small, tmp_path / "results", repeats=1)
+    path = run_adversarial(small, tmp_path / "results", repeats=1, source_root=ROOT)
     result = json.loads(path.read_text())
     assert (path.parent / result["source_snapshot"]).is_file()
     assert all(
