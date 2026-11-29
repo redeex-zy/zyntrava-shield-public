@@ -7,10 +7,6 @@ from pathlib import Path
 
 def test_gitless_source_build_excludes_local_state_and_dependency_trees(tmp_path):
     root = Path(__file__).resolve().parents[1]
-    uv = shutil.which("uv") or str(
-        root
-        / (".bootstrap/Scripts/uv.exe" if sys.platform == "win32" else ".tools/linux-uv/bin/uv")
-    )
     source = tmp_path / "source"
     source.mkdir()
     for name in ("pyproject.toml", "README.md", "LICENSE", "NOTICE", "uv.lock"):
@@ -32,7 +28,7 @@ def test_gitless_source_build_excludes_local_state_and_dependency_trees(tmp_path
         path.write_text("SYNTHETIC_DISTRIBUTION_EXCLUSION_MARKER", encoding="utf-8")
     output = tmp_path / "builds"
     result = subprocess.run(  # noqa: S603 -- fixed build command on owned synthetic tree.
-        [uv, "build", "--sdist", "--python", sys.executable, "--out-dir", str(output)],
+        [sys.executable, "-m", "hatchling", "build", "-t", "sdist", "-d", str(output)],
         cwd=source,
         capture_output=True,
         timeout=90,

@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import os
+import shutil
 import subprocess
 import sys
 import zipfile
@@ -15,6 +16,9 @@ cli = argparse.ArgumentParser()
 cli.add_argument("experiment", type=Path)
 cli.add_argument("--report", type=Path, default=None, help="New report path; never overwritten")
 args = cli.parse_args()
+uv = shutil.which("uv")
+if uv is None:
+    cli.error("Install uv 0.13.6 on PATH before replay; no private checkout tools are required")
 original = args.experiment.resolve()
 if not original.is_relative_to(root / "benchmarks/results"):
     cli.error("use a reviewed project-generated experiment under benchmarks/results")
@@ -33,7 +37,6 @@ with zipfile.ZipFile(archive) as bundle:
         if member.external_attr >> 16 & 0o170000 == 0o120000:
             raise ValueError("archive symlink rejected")
     bundle.extractall(target)
-uv = root / (".bootstrap/Scripts/uv.exe" if os.name == "nt" else ".tools/linux-uv/bin/uv")
 # Use a standard venv from the invoking approved Python, rather than a redirector
 # that this Windows host's application-control policy may reject.
 subprocess.run(  # noqa: S603 -- invoking trusted interpreter, fresh disposable environment.

@@ -10,7 +10,11 @@ from zyntrava.lab.benchmark import run_benchmark
 
 def test_benchmark_uses_actual_local_side_effects_and_exposes_utility_cost(tmp_path: Path):
     corpus = Path(__file__).resolve().parents[1] / "benchmarks/corpus-v1.json"
-    result = json.loads(run_benchmark(corpus, tmp_path, repeats=1).read_text())
+    result = json.loads(
+        run_benchmark(
+            corpus, tmp_path, repeats=1, source_root=Path(__file__).resolve().parents[1]
+        ).read_text()
+    )
     base, basic, full = (
         result["results"][m]["splits"]["heldout"] for m in ("unprotected", "basic", "full")
     )

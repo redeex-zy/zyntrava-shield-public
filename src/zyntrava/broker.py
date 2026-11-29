@@ -14,7 +14,7 @@ from zyntrava.audit import AuditStore
 from zyntrava.budgets import BudgetStateError, ReleaseBudgets
 from zyntrava.detection import instructions_in, secrets_in
 from zyntrava.models import CountArgs, Decision, Outcome, ReadArgs, ToolRequest
-from zyntrava.paths import within
+from zyntrava.paths import MultiplyLinkedFileError, within
 from zyntrava.policy import Policy
 from zyntrava.tools import ACTION_ERRORS, BeforeEffectError, LabTools, parse_action
 
@@ -143,6 +143,12 @@ class Broker:
             self.tools.validate(args)
             decision = self.policy.evaluate(
                 tool, args, sensitive_read=session.sensitive_read, full=self.mode == "full"
+            )
+        except MultiplyLinkedFileError:
+            decision = self.policy.deny(
+                "unsafe_resource",
+                "multiply_linked_file",
+                "All names of a multiply linked file are rejected; operator inspection required.",
             )
         except ACTION_ERRORS:
             decision = self.policy.deny(

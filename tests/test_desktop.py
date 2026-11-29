@@ -12,6 +12,28 @@ from zyntrava.desktop import DesktopBackend, DesktopError
 from zyntrava.sdk_example import demo
 
 
+@pytest.fixture(autouse=True)
+def backend_static_fixture(tmp_path, monkeypatch):
+    """Backend lifecycle/auth tests need static serving, not a frontend build.
+
+    This synthetic page is NOT a dashboard/browser validation. The optional
+    test_dashboard_assets.py explicitly tests the actual trusted frontend build.
+    """
+    assets = tmp_path / "test-static"
+    assets.mkdir()
+    (assets / "index.html").write_text("<!doctype html><title>Backend test fixture</title>")
+    monkeypatch.setattr("zyntrava.desktop.dashboard_path", lambda root: assets)
+    monkeypatch.setattr("zyntrava.startup.dashboard_path", lambda root: assets)
+
+
+def test_missing_dashboard_assets_fails_before_creating_state(tmp_path, monkeypatch):
+    monkeypatch.setattr("zyntrava.desktop.dashboard_path", lambda root: tmp_path / "missing")
+    state = tmp_path / "new-state"
+    with pytest.raises(DesktopError, match="source-only SDK has no compiled UI"):
+        DesktopBackend(state, free_port()).start()
+    assert not state.exists()
+
+
 def free_port():
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))

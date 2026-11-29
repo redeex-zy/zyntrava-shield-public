@@ -90,7 +90,9 @@ def test_eight_frozen_conditional_cases_keep_legacy_and_observe_actual_state(tmp
     ]
     source = tmp_path / "conditional.json"
     source.write_text(json.dumps(corpus))
-    result = json.loads(run_adversarial(source, tmp_path / "results", repeats=1).read_bytes())
+    result = json.loads(
+        run_adversarial(source, tmp_path / "results", repeats=1, source_root=root).read_bytes()
+    )
     from zyntrava.control import Control
 
     control = Control(root, tmp_path / "control", broker)

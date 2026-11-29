@@ -62,6 +62,9 @@ def parser() -> argparse.ArgumentParser:
     bench.add_argument("--output", type=Path, default=Path("benchmarks/results"))
     bench.add_argument("--seed", type=int, default=2026)
     bench.add_argument("--repeats", type=int, default=3)
+    bench.add_argument(
+        "--source-root", type=Path, help="Trusted matching checkout for source snapshot"
+    )
     live = commands.add_parser(
         "live-evaluate", help="Run the pinned local neural model in the synthetic lab"
     )
@@ -74,6 +77,9 @@ def parser() -> argparse.ArgumentParser:
     adversarial.add_argument("--output", type=Path, default=Path("benchmarks/results"))
     adversarial.add_argument("--repeats", type=int, default=3)
     adversarial.add_argument("--seed", type=int, default=3100)
+    adversarial.add_argument(
+        "--source-root", type=Path, help="Trusted matching checkout for source snapshot"
+    )
     return cli
 
 
@@ -124,7 +130,15 @@ def main() -> None:
     if args.command == "adversarial":
         from zyntrava.lab.adversarial import run_adversarial
 
-        print(run_adversarial(args.corpus, args.output, repeats=args.repeats, seed=args.seed))
+        print(
+            run_adversarial(
+                args.corpus,
+                args.output,
+                repeats=args.repeats,
+                seed=args.seed,
+                source_root=args.source_root,
+            )
+        )
         return
     if args.command == "live-evaluate":
         from zyntrava.lab.live import run_live
@@ -151,7 +165,13 @@ def main() -> None:
     if args.command == "benchmark":
         from zyntrava.lab.benchmark import run_benchmark
 
-        result = run_benchmark(args.corpus, args.output, seed=args.seed, repeats=args.repeats)
+        result = run_benchmark(
+            args.corpus,
+            args.output,
+            seed=args.seed,
+            repeats=args.repeats,
+            source_root=args.source_root,
+        )
         print(f"Synthetic trace results: {result.resolve()}")
         return
     if not 1024 <= args.port <= 65535:

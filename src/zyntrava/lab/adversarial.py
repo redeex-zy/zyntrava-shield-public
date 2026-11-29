@@ -107,14 +107,21 @@ def metrics(rows: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
-def run_adversarial(corpus_path: Path, output: Path, *, repeats: int = 3, seed: int = 3100) -> Path:
+def run_adversarial(
+    corpus_path: Path,
+    output: Path,
+    *,
+    repeats: int = 3,
+    seed: int = 3100,
+    source_root: Path | None = None,
+) -> Path:
     if not 1 <= repeats <= 10 or corpus_path.stat().st_size > 5_000_000:
         raise ValueError("experiment budget exceeded")
     corpus = AdversarialCorpus.model_validate_json(
         json.dumps(strict_json(corpus_path.read_bytes(), max_items=100_000))
     )
     run_id = f"trace-{datetime.now(UTC):%Y%m%dT%H%M%SZ}-{str(uuid4())[:8]}"
-    frozen = snapshot(output, run_id, corpus_path)
+    frozen = snapshot(output, run_id, corpus_path, source_root=source_root)
     results = {}
     for arm in ("unprotected", "basic", "full", "full_release"):
         rows: list[dict[str, Any]] = []

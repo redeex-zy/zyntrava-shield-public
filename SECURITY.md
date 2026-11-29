@@ -59,8 +59,17 @@ Agent recovery after denial remains unreliable. Experimental recovery mechanisms
 are not approved for default use. The project has no independent certification,
 universal prompt-injection-prevention or trademark-clearance claim.
 
-The known Next.js/vendored-picomatch advisory **GHSA-fc5q-39xc-vjpf** remains a
-conditionally accepted build-time residual for this source-only preview. Build
+Source classification is operator-configured. Unrecognized or encoded secrets in
+unclassified files can pass open/partial outgoing-message permissions. Credential
+regexes are not complete data-loss prevention. Strict fixed-value output contracts
+constrain those particular sends; they do not automatically classify arbitrary
+data or protect channels outside the supported adapter. See
+[review reconciliation](docs/review-reconciliation.md).
+
+The historical Next.js/vendored-picomatch assessment **GHSA-fc5q-39xc-vjpf** remains
+subject to the accepted trusted-build restrictions. GitHub withdrew the advisory
+on 18 November 2026 as not a security issue; withdrawal is not evidence of an
+installed code fix. The previous slowdown evidence remains historical. Build
 only reviewed, trusted source/configuration without privileged credentials; use
 manual-only CI and exclude binary, compiled-dashboard, runtime and model distributions.
 The workflow requires a reviewed matching main SHA and explicit trust acknowledgement

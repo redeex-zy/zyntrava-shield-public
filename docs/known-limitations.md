@@ -12,6 +12,11 @@
   it rejects that combination explicitly. Classification remains operator-owned,
   and its diagnostics do not discover every secret or establish arbitrary DLP.
   See [candidate review and migration](v0.9.2-security-hardening.md).
+- Unclassified files can contain sensitive data. Open/partial outgoing permissions
+  may allow that content to leave; encoded or unrecognized values can evade regex
+  recognition. Closed fixed-value POST permissions constrain that particular tool,
+  not arbitrary final answers. The final-answer gate also depends on classification
+  and incomplete recognition. See [written-review reconciliation](review-reconciliation.md).
 - Registered broker-mediated tools only. Registering an alternate executor can
   bypass coverage; arbitrary AI agents, shell/native/MCP tools and the OS are not protected.
 - Recovery after denial is unreliable. The two-task example does not replace
