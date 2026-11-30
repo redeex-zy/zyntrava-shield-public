@@ -59,5 +59,7 @@ No credentials, raw state, personal paths or personal files attached: yes/no
 ```
 
 Automated smoke checks are developer-authored. Do not call them an independent
-walkthrough, usability study, audit or external endorsement. Independent human
-feedback remains pending until an actual tester supplies it.
+walkthrough, usability study, audit or external endorsement. An external reviewer
+has [reported a 19-second fresh quickstart and an output-example issue](external-retest-20261130.md).
+Completion of this full packet and comprehension feedback have not been
+reported; do not treat the limited retest as a completed usability study.

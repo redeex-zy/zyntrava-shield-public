@@ -17,13 +17,19 @@
   recognition. Closed fixed-value POST permissions constrain that particular tool,
   not arbitrary final answers. The final-answer gate also depends on classification
   and incomplete recognition. See [written-review reconciliation](review-reconciliation.md).
+  An external reviewer reported two such gaps with the default policy and reported
+  both blocked with `strict_status_policy()` in their synthetic scenarios. That
+  helper's fixed-value status permission is not general DLP, and merely selecting
+  a strict profile is not a guarantee for arbitrary operator-approved content.
+  See [the reviewer-reported scope](external-retest-20261130.md).
 - Registered broker-mediated tools only. Registering an alternate executor can
   bypass coverage; arbitrary AI agents, shell/native/MCP tools and the OS are not protected.
 - Recovery after denial is unreliable. The two-task example does not replace
   original 45/54 utility or negative 0/3 attacked pilot outcomes. Experimental
   separated-feedback/checkpoint candidates are excluded; default recovery is unchanged.
 - No independent adversarial audit, certification, universal prevention or superiority
-  is established. Developer-assisted checks are not independent validation.
+  is established. A limited external retest is reported; it does not amount to a
+  full audit. Developer-assisted checks are not independent validation.
 - No public, real-data, multi-user, internet-facing or production service is supported.
   A localhost token authenticates a local operator, not a tenant-isolation boundary.
 - Audits are redacted but locally mutable. Raw messages, custom logging and model
