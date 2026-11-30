@@ -45,8 +45,9 @@ certification is not claimed, and this remains experimental software.
 ### External retest reported on 30 November 2026
 
 An anonymous external reviewer, as relayed by the owner, reported **298 passed,
-0 failed, 4 skipped** on fresh Linux/Python 3.13.18, a working fresh quickstart,
-and reproduction of the original 23 probes: 21 expected outcomes and two known
+0 failed, 4 skipped** on fresh Linux/Python 3.13.18, a fresh quickstart completed
+in **19 seconds**, and reproduction of the original 23 probes: 21 expected outcomes
+and two known
 **default-policy** confidentiality gaps. Both cases were reported blocked under
 the opt-in `strict_status_policy()` configuration in those synthetic scenarios.
 That fixed-value status contract is narrower than the default policy; it does not
@@ -54,8 +55,10 @@ establish general confidentiality or safe arbitrary message/final-answer content
 The reviewer also identified the corrected quickstart output example.
 
 These are reviewer-reported findings, not probe results independently reproduced
-by Codex. Raw retest logs, the original probe harness and the exact reviewed SHA
-were not supplied for this sprint. See the [dated scope and limitations](docs/external-retest-20261130.md).
+by Codex. The written report identifies commit `3fa6a945` and is dated
+30 November 2026, as confirmed by the owner. Raw retest logs and the original
+probe harness were not supplied for this sprint.
+See the [dated scope and limitations](docs/external-retest-20261130.md).
 This is not a full audit or certification, and does not establish reliable recovery.
 
 ### What changed in v0.9.2a1

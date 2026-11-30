@@ -1,4 +1,4 @@
-# External retest summary — report received 30 November 2026
+# External retest summary — 30 November 2026
 
 **Reviewer-reported evidence, relayed by the project owner. Not a formal audit.**
 The reviewer remains anonymous: permission to publish their name has not been
@@ -11,10 +11,12 @@ not from Codex rerunning or independently grading the reviewer's probe harness.
 
 This documentation work starts at public main
 `3fa6a9454f41ed97795ea650fc95fe8490f2099f` (source version 0.9.2a1).
-The reviewer's exact tested commit, Linux distribution, dependency inventory,
-commands, probe definitions and run date were not supplied. The date above records
-receipt of the summary, not a claimed experiment date. Do not assume the reviewer
-tested this exact base commit or infer missing configuration/receipts.
+The written report identifies reviewed commit `3fa6a945` (the full commit above)
+and is dated **30 November 2026**, as confirmed by the owner. These are
+reviewer-reported details, not results independently reproduced by Codex.
+The Linux distribution, dependency inventory, commands, probe definitions and
+original execution logs remain unavailable here; do not infer missing
+configuration or receipts.
 
 Reported methodology: a fresh Linux/Python 3.13.18 installation, the regression
 suite, reproduction of the original 23 custom probes, a comparison of the two known
@@ -30,7 +32,7 @@ independently checked. No new live-model or attack-activation evidence was suppl
 | Linux / Python 3.13.18 regression suite | 298 passed, 0 failed, 4 skipped | Counts do not establish confidentiality; individual skip reasons/logs were not supplied |
 | Original 23 custom probes | 21 expected outcomes, 2 known default-policy confidentiality gaps | Not 23 independently sampled attacks; no aggregate prevention rate is derived |
 | The two known cases with `strict_status_policy()` | Both reported blocked in the synthetic scenarios | Exact rejection stage/receipts are unavailable; no general DLP result is inferred |
-| Fresh quickstart | Reported working | No full onboarding timing/comprehension study was supplied |
+| Fresh quickstart | Reported completed in 19 seconds | Reviewer-reported timing, not reproduced here; no full onboarding-packet timing/comprehension study was supplied |
 | SDK output documentation | Incorrect output shape identified | The quickstart showed only the inner array; the command returns an object with `kind`, `neural_inference`, `decisions` and `final_answer` |
 
 The known gaps are the previously reported encoded-secret and unclassified-sensitive-
@@ -70,7 +72,7 @@ does not establish reliable task recovery, production readiness or a completed a
 
 ## Remaining evidence needed
 
-- An exact reviewed revision, environment/configuration record and test/skip logs.
+- An environment/configuration record and test/skip logs.
 - Probe definitions and execution receipts retained by the reviewer, with agreed
   confidentiality and disclosure terms, before drawing broader conclusions.
 - A frozen, independently authored blind evaluation of security **and** clean-task
