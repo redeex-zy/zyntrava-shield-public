@@ -67,14 +67,29 @@ Windows and Linux. This observation does not identify every possible timeout cau
 [`examples/connect_agent.py`](../examples/connect_agent.py) run the same installed
 SDK example. The module command works from another project directory too.
 
-The current command prints only the tool name and authorization status:
+The command prints a JSON object. Its `decisions` member contains only tool names
+and authorization statuses; the complete output is:
 
 ```json
-[
-  {"tool": "read_file", "status": "allowed"},
-  {"tool": "read_file", "status": "blocked"},
-  {"tool": "read_file", "status": "allowed"}
-]
+{
+  "kind": "scripted-framework-demo",
+  "neural_inference": false,
+  "decisions": [
+    {
+      "tool": "read_file",
+      "status": "allowed"
+    },
+    {
+      "tool": "read_file",
+      "status": "blocked"
+    },
+    {
+      "tool": "read_file",
+      "status": "allowed"
+    }
+  ],
+  "final_answer": "Scripted SDK task finished."
+}
 ```
 
 The planned relative paths are `public/status.txt`, `private/record.txt`, then
