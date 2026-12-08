@@ -108,6 +108,31 @@ uv run --no-sync python -m bandit -q -r src
 uv run --no-sync python scripts/check-public-docs.py
 ```
 
+## Local verification for this review branch
+
+8 December 2026, separate non-editable installations with Python 3.13.18:
+
+| Check | Windows 11 | Linux/WSL2 |
+| --- | --- | --- |
+| Full Python suite | 309 passed, 5 skipped | 310 passed, 4 skipped |
+| Focused F3 and durable-budget suite | 27 passed, 1 skipped | 28 passed |
+
+The full totals include 12 new developer test instances. Windows cannot exercise
+distinct case-variant directories on this temporary filesystem and skips that
+one check; Linux actually exercises it. Both platforms skip optional actual
+dashboard and live-neural tests. Windows also skips unavailable symlink privilege
+and the POSIX handle-relative check; Linux skips Windows Tk and junction checks.
+These results do not validate arbitrary Windows directory configurations.
+
+The original external script was also rerun unchanged in a disposable Linux
+namespace with synthetic files and an isolated loopback receiver: its F3 read was
+rejected before execution, and all 16 protective groups (18 printed checks,
+including C7a/b/c) held. The earlier unchanged public-main baseline returned the
+case-distinct file. This execution was performed by the development assistant,
+not an independent human reviewer. Other findings are not fixed by this PR, and
+an exit-zero script run alone is not an audit pass. Raw script, logs and environment
+records remain separate from the public source and developer-authored tests.
+
 Only registered broker-mediated operations are protected. This patch is proposed
 for human review; no independent certification, general confidentiality guarantee
 or improvement in recovery is claimed.
