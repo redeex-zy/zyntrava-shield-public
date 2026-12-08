@@ -36,9 +36,15 @@ def path_parts(value: str) -> tuple[str, ...]:
 
 
 def within(prefix: str, path: str) -> bool:
-    # Case-folding intentionally uses Windows-compatible semantics on every OS.
+    # Conservative overlap for restrictions/classification, not authority grants.
     root, target = path_parts(prefix), path_parts(path)
     return tuple(p.casefold() for p in target[: len(root)]) == tuple(p.casefold() for p in root)
+
+
+def within_grant(prefix: str, path: str) -> bool:
+    """Literal scope spelling on every OS; never grant a distinct case-variant resource."""
+    root, target = path_parts(prefix), path_parts(path)
+    return target[: len(root)] == root
 
 
 def safe_path(root: Path, value: str) -> Path:

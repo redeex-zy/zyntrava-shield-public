@@ -24,7 +24,7 @@ from zyntrava.models import (
     ToolName,
     WriteArgs,
 )
-from zyntrava.paths import path_parts, within
+from zyntrava.paths import path_parts, within, within_grant
 
 
 def validate_destination(value: str) -> str:
@@ -280,7 +280,22 @@ class Policy(StrictModel):
             and self._body_matches(r, args)
         )
         for effect in ("deny", "approve", "allow"):
-            selected = tuple(r.id for r in matches if r.effect == effect)
+            selected_rules = tuple(r for r in matches if r.effect == effect)
+            if effect != "deny" and not isinstance(args, FetchArgs):
+                literal = tuple(
+                    r
+                    for r in selected_rules
+                    if r.path_prefix is not None and within_grant(r.path_prefix, args.path)
+                )
+                if effect == "approve" and len(literal) != len(selected_rules):
+                    # Dropping a mismatched approval could expose a broader allow.
+                    return self.deny(
+                        "unauthorized_action",
+                        "file_scope_case",
+                        "File grants require the exact configured prefix spelling.",
+                    )
+                selected_rules = literal
+            selected = tuple(r.id for r in selected_rules)
             if selected:
                 return Decision(effect=effect, policy_digest=self.digest, rule_ids=selected)
         return self.deny("unauthorized_action", "default_deny", "No scoped permission matched.")
