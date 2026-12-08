@@ -87,8 +87,13 @@ shell commands or model-evaluated policy clauses.
 File paths are portable relative POSIX paths, currently with ASCII components.
 Absolute paths, traversal, backslashes, colons, special device names, empty
 segments, trailing periods/spaces and linked/reparse components are refused.
-Prefix matching uses case-folded segments on every OS (`public` does not match
-`publicity`). Existing parents are required. Writes create exclusively and never
+Allow/approval grants require literal prefix spelling on every OS: `public` does
+not grant `Public` or `publicity`. Denies, sensitive classifications and budget
+identities retain conservative case-folded matching. A mismatched approval rule
+denies rather than falling through to a broader allow. This intentionally tightens
+old mixed-case requests, including on Windows. See the
+[F3 migration and compatibility guide](f3-path-authorization.md).
+Existing parents are required. Writes create exclusively and never
 overwrite. Reads are UTF-8 with a 32 KiB output cap; sink fields allow 16,384
 characters each. See the threat model for filesystem race assumptions.
 

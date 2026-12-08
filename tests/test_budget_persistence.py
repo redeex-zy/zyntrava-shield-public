@@ -101,6 +101,16 @@ def test_budget_survives_process_restart_policy_change_alias_and_retention(broke
         raw["name"] = "renamed-policy"
         raw["release_rules"][0]["id"] = "renamed-grant"
         raw["release_rules"][0]["source"] = "Sensitive/Records.json"
+        # F3 grants are now literal: explicitly permit the renamed source so this
+        # test still reaches the existing budget gate, not an earlier scope denial.
+        raw["rules"].append(
+            {
+                "id": "read-renamed-source",
+                "tool": "read_file",
+                "effect": "allow",
+                "path_prefix": "Sensitive",
+            }
+        )
         policy.write_text(json.dumps(raw), encoding="utf-8")
         broker.audit.purge_before("9999")  # Retention never deletes budget reservations.
         second = child(broker, policy)
